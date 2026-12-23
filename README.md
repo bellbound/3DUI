@@ -81,3 +81,7 @@ Text is a single projectile rendering a mesh, to which we dynamically add submes
 | [OStim VR for NPCs](https://www.nexusmods.com/skyrimspecialedition/mods/170863) | NPC interaction menus using 3D UI elements |
 | [VR Editor](https://www.nexusmods.com/skyrimspecialedition/mods/169347) | In-game world editing with VR-native toolbars and panels |
 | [Dressup VR](https://www.nexusmods.com/skyrimspecialedition/mods/168573) | Outfit management with scrollable inventory grids |
+
+## License
+
+GPL-3.0-or-later, with the modding and linking exceptions in [EXCEPTIONS.md](EXCEPTIONS.md). Parts by others: [THIRD_PARTY.md](THIRD_PARTY.md).
