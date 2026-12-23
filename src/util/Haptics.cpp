@@ -4,106 +4,7 @@
 #include <algorithm>
 #include <spdlog/spdlog.h>
 
-#if defined(_WIN32)
-#include <windows.h>
-#endif
-
 namespace Projectile {
-
-// =============================================================================
-// BSVRInterface haptic call (same approach as VR Climbing)
-// Uses SkyrimVR's internal BSVRInterface::TriggerHapticPulse via the g_openVR pointer,
-// avoiding any dependency on linking openvr_api.lib.
-// The deprecated IVRSystem::TriggerHapticPulse doesn't work reliably with modern SteamVR.
-// =============================================================================
-
-// SkyrimVR.exe global: BSOpenVR* g_openVR
-// Offset sourced from SKSEVR GameVR.cpp
-static REL::Relocation<void**> g_openVR{ REL::Offset(0x02FEB9B0) };
-
-// Cached pointer - looked up once, reused thereafter
-static void* s_cachedOpenVR = nullptr;
-static bool s_openVRLookupDone = false;
-
-static bool IsReadableAddress(const void* a_ptr, std::size_t a_bytes = sizeof(void*))
-{
-#if defined(_WIN32)
-    if (!a_ptr) {
-        return false;
-    }
-    MEMORY_BASIC_INFORMATION mbi{};
-    if (VirtualQuery(a_ptr, &mbi, sizeof(mbi)) == 0) {
-        return false;
-    }
-    if (mbi.State != MEM_COMMIT) {
-        return false;
-    }
-    constexpr DWORD kReadable = PAGE_READONLY | PAGE_READWRITE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE;
-    if (!(mbi.Protect & kReadable)) {
-        return false;
-    }
-    // Check if entire range is within the region
-    auto base = reinterpret_cast<std::uintptr_t>(mbi.BaseAddress);
-    auto regionEnd = base + mbi.RegionSize;
-    auto ptrAddr = reinterpret_cast<std::uintptr_t>(a_ptr);
-    return (ptrAddr + a_bytes) <= regionEnd;
-#else
-    return a_ptr != nullptr;
-#endif
-}
-
-static void* GetOpenVRInterface()
-{
-    if (s_openVRLookupDone) {
-        return s_cachedOpenVR;
-    }
-    s_openVRLookupDone = true;
-
-#if defined(_WIN32)
-    void** ppOpenVR = g_openVR.get();
-    if (!IsReadableAddress(ppOpenVR)) {
-        spdlog::warn("Haptics: g_openVR address not readable");
-        return nullptr;
-    }
-
-    void* openVR = *ppOpenVR;
-    if (!IsReadableAddress(openVR)) {
-        spdlog::warn("Haptics: BSOpenVR instance not readable");
-        return nullptr;
-    }
-
-    s_cachedOpenVR = openVR;
-    spdlog::info("Haptics: Successfully cached BSOpenVR interface at {:p}", openVR);
-    return openVR;
-#else
-    return nullptr;
-#endif
-}
-
-static void CallBSVRTriggerHapticPulse(void* a_openVR, int a_hand, float a_durationUnits)
-{
-    if (!a_openVR) {
-        return;
-    }
-
-    // Get vtable pointer and validate it's readable
-    void** vtblPtr = *reinterpret_cast<void***>(a_openVR);
-    if (!IsReadableAddress(vtblPtr, sizeof(void*) * 15)) {
-        spdlog::warn("Haptics: vtable not readable");
-        return;
-    }
-
-    // BSVRInterface vtbl index for TriggerHapticPulse is 14 (see SKSEVR GameVR.h).
-    constexpr std::size_t kVtblIndex_TriggerHapticPulse = 14;
-    using Fn = void (*)(void*, int, float);
-    auto fn = reinterpret_cast<Fn>(vtblPtr[kVtblIndex_TriggerHapticPulse]);
-    if (!fn) {
-        spdlog::warn("Haptics: TriggerHapticPulse function pointer is null");
-        return;
-    }
-
-    fn(a_openVR, a_hand, a_durationUnits);
-}
 
 Haptics& Haptics::GetSingleton() {
     static Haptics instance;
@@ -267,22 +168,11 @@ void Haptics::TriggerHapticPulse(bool isLeftHand, float strength) {
         return;
     }
 
-    // Use Skyrim's internal BSVRInterface::TriggerHapticPulse
-    // This is the same approach VR Climbing uses and works reliably,
-    // unlike the deprecated IVRSystem::TriggerHapticPulse from OpenVR.
-    void* openVR = GetOpenVRInterface();
-    if (!openVR) {
-        return;
+    // The game's own call; IVRSystem::TriggerHapticPulse is unreliable on current SteamVR.
+    // Its duration is in game units, so strength goes in as the length of the pulse.
+    if (auto* openVR = RE::BSOpenVR::GetSingleton()) {
+        openVR->TriggerHapticPulse(!isLeftHand, strength);
     }
-
-    // Hand enum in SKSEVR: Left=0, Right=1
-    constexpr int kLeftHand = 0;
-    constexpr int kRightHand = 1;
-
-    // BSVRInterface takes duration as arbitrary "units" (not microseconds)
-    // Typical values: 0.1-1.0 for noticeable pulses
-    // We pass strength directly as duration - higher strength = longer pulse = stronger feel
-    CallBSVRTriggerHapticPulse(openVR, isLeftHand ? kLeftHand : kRightHand, strength);
 }
 
 double Haptics::GetTime() const {

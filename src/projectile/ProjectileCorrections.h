@@ -122,7 +122,7 @@ inline bool ApplyFormTypeBasedRotation(ControlledProjectile* proj, RE::TESForm* 
         }
 
         // Check for body armor (cuirass) or head gear via bipedSlots
-        auto bipedSlots = static_cast<std::uint32_t>(armor->GetSlotMask());
+        auto bipedSlots = static_cast<std::uint32_t>(armor->GetSlotMask().get());
         bool isBody = (bipedSlots & static_cast<std::uint32_t>(RE::BIPED_MODEL::BipedObjectSlot::kBody)) != 0;
         bool isHead = (bipedSlots & static_cast<std::uint32_t>(RE::BIPED_MODEL::BipedObjectSlot::kHead)) != 0;
         bool isHair = (bipedSlots & static_cast<std::uint32_t>(RE::BIPED_MODEL::BipedObjectSlot::kHair)) != 0;
@@ -188,7 +188,7 @@ inline void ApplyRotationCorrectionFor(ControlledProjectile* proj, RE::TESForm* 
 
     // Armor-specific rotation fixes take precedence over bounds
     if (auto* armor = form->As<RE::TESObjectARMO>()) {
-        auto bipedSlots = static_cast<std::uint32_t>(armor->GetSlotMask());
+        auto bipedSlots = static_cast<std::uint32_t>(armor->GetSlotMask().get());
         bool isHead = (bipedSlots & static_cast<std::uint32_t>(RE::BIPED_MODEL::BipedObjectSlot::kHead)) != 0;
         bool isHair = (bipedSlots & static_cast<std::uint32_t>(RE::BIPED_MODEL::BipedObjectSlot::kHair)) != 0;
         bool isBody = (bipedSlots & static_cast<std::uint32_t>(RE::BIPED_MODEL::BipedObjectSlot::kBody)) != 0;
@@ -244,7 +244,7 @@ inline void ApplyScaleCorrectionFor(ControlledProjectile* proj, RE::TESBoundObje
     // If all bounds are 0, use fallback scale for body armor only
     if (sizeX == 0.0f && sizeY == 0.0f && sizeZ == 0.0f) {
         if (auto* armor = boundObj->As<RE::TESObjectARMO>()) {
-            auto bipedSlots = static_cast<std::uint32_t>(armor->GetSlotMask());
+            auto bipedSlots = static_cast<std::uint32_t>(armor->GetSlotMask().get());
             bool isBody = (bipedSlots & static_cast<std::uint32_t>(RE::BIPED_MODEL::BipedObjectSlot::kBody)) != 0;
             if (isBody) {
                 proj->SetScaleCorrection(ARMOR_FALLBACK_SCALE);

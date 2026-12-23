@@ -77,7 +77,7 @@ bool TextureManipulator::SetTexture(RE::NiAVObject* node, const char* texturePat
         return false;
     }
 
-    auto* effectState = geometry->GetGeometryRuntimeData().properties[RE::BSGeometry::States::kEffect].get();
+    RE::NiObject* effectState = geometry->GetGeometryRuntimeData().shaderProperty.get();
     if (!effectState) {
         spdlog::error("TextureManipulator::SetTexture - no effect state on geometry");
         return false;
@@ -152,7 +152,7 @@ bool TextureManipulator::SetTexture(RE::NiAVObject* node, const char* texturePat
                     return;
                 }
 
-                auto* effectState = geometryRef->GetGeometryRuntimeData().properties[RE::BSGeometry::States::kEffect].get();
+                RE::NiObject* effectState = geometryRef->GetGeometryRuntimeData().shaderProperty.get();
                 auto* shaderProperty = effectState ? netimmerse_cast<RE::BSShaderProperty*>(effectState) : nullptr;
                 if (!shaderProperty || !shaderProperty->material ||
                     shaderProperty->material->GetType() != RE::BSShaderMaterial::Type::kEffect) {
@@ -224,7 +224,7 @@ namespace {
     // Tints one geometry. Returns false when the geometry has no effect-shader
     // material, which is the normal answer for a mesh built on a lighting shader.
     bool TintGeometry(RE::BSGeometry* geometry, float r, float g, float b, float a, float glow) {
-        auto* effectState = geometry->GetGeometryRuntimeData().properties[RE::BSGeometry::States::kEffect].get();
+        RE::NiObject* effectState = geometry->GetGeometryRuntimeData().shaderProperty.get();
         if (!effectState) {
             return false;
         }
@@ -303,7 +303,7 @@ bool TextureManipulator::SetMaterialUV(RE::BSGeometry* geometry,
         return false;
     }
 
-    auto* effectState = geometry->GetGeometryRuntimeData().properties[RE::BSGeometry::States::kEffect].get();
+    RE::NiObject* effectState = geometry->GetGeometryRuntimeData().shaderProperty.get();
     if (!effectState) {
         spdlog::trace("TextureManipulator::SetMaterialUV - No effect state");
         return false;
@@ -439,7 +439,7 @@ RE::NiAVObject* TextureManipulator::CloneCharacterNode(RE::NiAVObject* templateN
 
     // Clone the node using simple Clone()
     // Note: Material cloning is handled by SetTexture() which is always called after cloning
-    auto* clonedObj = templateNode->Clone();
+    auto* clonedObj = static_cast<RE::NiAVObject*>(templateNode->Clone());
     if (!clonedObj) {
         spdlog::error("TextureManipulator::CloneCharacterNode - Clone() returned nullptr");
         return nullptr;
