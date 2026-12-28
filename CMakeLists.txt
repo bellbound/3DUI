@@ -3,7 +3,8 @@
 cmake_minimum_required(VERSION 3.21)
 
 # Set your project name. This will be the name of your SKSE .dll file.
-project(3DUI VERSION 0.0.1 LANGUAGES CXX)
+# Keep in step with P3DUI_INTERFACE_VERSION; crash logs show this number.
+project(3DUI VERSION 0.10.13 LANGUAGES CXX)
 
 #
 
@@ -64,7 +65,7 @@ target_compile_definitions(
 # Generate PDB in Release builds
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Release>:/Zi>")
-    target_link_options(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Release>:/DEBUG>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>")
+    target_link_options(${PROJECT_NAME} PRIVATE "$<$<CONFIG:Release>:/DEBUG>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>" "/PDBALTPATH:%_PDB%")
 endif()
 
 # =============================================================================

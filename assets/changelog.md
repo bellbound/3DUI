@@ -14,6 +14,8 @@ compiles and still dispatches correctly through the `Container*` it stores.
   - `SetScrollPosition` ignores a call that arrives mid-drag. The hand owns the offset while
     it is scrolling, and a restore landing in the middle of one would yank the wheel away
     and be overwritten on the next frame regardless.
+- Built on CommonLib 6.7.0: needs VR Address Library 0.250 or newer.
+- The DLL reports its real version instead of 0.0.1.
 
 0.10.12
 **Additive API change** - interface version 0.10.12.0. `Root::SetCurvature` took the
