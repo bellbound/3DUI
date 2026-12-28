@@ -117,6 +117,19 @@ void InteractionController::SetGrabButtons(uint64_t buttonMask) {
     }
 }
 
+void InteractionController::SetDisplayTooltip(bool display) {
+    if (m_displayTooltip && !display) {
+        // Nothing hides a showing tooltip once the flag is off. By ID, so another menu's stays.
+        for (bool isLeft : {true, false}) {
+            if (auto hovered = GetHandState(isLeft).hoveredProjectile.lock()) {
+                TooltipTextDisplayManager::GetSingleton()->HideTooltip(
+                    isLeft, hovered->GetUUID().ToString());
+            }
+        }
+    }
+    m_displayTooltip = display;
+}
+
 void InteractionController::Clear() {
     // Fire hover exit for both hands and hide tooltips
     for (bool isLeft : {true, false}) {

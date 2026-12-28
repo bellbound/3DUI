@@ -68,7 +68,7 @@ public:
     HandTrackingMode GetHandTrackingMode() const { return m_handTrackingMode; }
 
     // Enable/disable tooltip display on hover (default: true)
-    void SetDisplayTooltip(bool display) { m_displayTooltip = display; }
+    void SetDisplayTooltip(bool display);
     bool GetDisplayTooltip() const { return m_displayTooltip; }
 
     // === Input Configuration ===

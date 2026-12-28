@@ -16,6 +16,7 @@ compiles and still dispatches correctly through the `Container*` it stores.
     and be overwritten on the next frame regardless.
 - Built on CommonLib 6.7.0: needs VR Address Library 0.250 or newer.
 - The DLL reports its real version instead of 0.0.1.
+- `Root::SetTooltipsEnabled(false)` hides a tooltip that is showing instead of leaving it at the hand.
 
 0.10.12
 **Additive API change** - interface version 0.10.12.0. `Root::SetCurvature` took the
