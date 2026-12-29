@@ -30,8 +30,8 @@ Some mods that change all projectiles at the engine level might be incompatible
 [b][size=5]Mods[/size]
 [/b][size=3]These mods use 3DUI
 [url=https://www.nexusmods.com/skyrimspecialedition/mods/169347]VR Editor[/url]﻿
-[url=https://www.nexusmods.com/skyrimspecialedition/mods/168573]Dressup VR[/url]﻿
-[url=https://www.nexusmods.com/skyrimspecialedition/mods/170863]OStim VR for NPCs[/url]﻿[/size]
+[url=https://www.nexusmods.com/skyrimspecialedition/mods/168573]VR Dress Up[/url]﻿
+[url=https://www.nexusmods.com/skyrimspecialedition/mods/170863]VR Sex Menu[/url]﻿[/size]
 
 [size=5][b]Beta
 [/b][/size]3DUI is still in Beta, until I can get some real user feedback.
